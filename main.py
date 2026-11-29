@@ -17,7 +17,8 @@ from .eyekit import media, vision
 
 PLUGIN_NAME = "astrbot_plugin_videovision"
 MAX_NAME_LEN = 60
-DEFAULT_FRAME_COUNT = 6
+DEFAULT_FRAME_COUNT = 12
+DEFAULT_FPS = 1.0
 DEFAULT_MAX_DURATION = 180
 DEFAULT_VIDEO_MB = 100.0
 TEMP_TTL_SECONDS = 30 * 60
@@ -154,7 +155,16 @@ class VideoVisionPlugin(Star):
             value = int(self._cfg("frame_count", DEFAULT_FRAME_COUNT))
         except (TypeError, ValueError):
             value = DEFAULT_FRAME_COUNT
-        return max(1, min(value, 12))
+        return max(1, min(value, 24))
+
+    def _fps(self) -> float:
+        """每秒抽几帧。0 表示关掉，退回按 frame_count 均匀抽。"""
+
+        try:
+            value = float(self._cfg("frames_per_second", DEFAULT_FPS))
+        except (TypeError, ValueError):
+            value = DEFAULT_FPS
+        return max(0.0, min(value, 5.0))
 
     def _max_duration(self) -> float:
         try:
@@ -337,6 +347,8 @@ class VideoVisionPlugin(Star):
                 count=self._frame_count(),
                 duration=analyzed,
                 width=int(self._cfg("frame_width", 720) or 720),
+                fps=self._fps(),
+                max_frames=self._frame_count(),
             )
 
             provider = vision.pick_vision_provider(
@@ -500,7 +512,7 @@ class VideoVisionPlugin(Star):
             "· 直接发视频 + /看视频\n"
             "· 回复那条视频，再发 /看视频\n\n"
             f"自动识别现在{auto}，只会看前 "
-            f"{int(self._max_duration())} 秒，抽 {self._frame_count()} 帧。"
+            f"{int(self._max_duration())} 秒，每秒抽 {self._fps():g} 帧、最多 {self._frame_count()} 帧。"
         )
         yield event.plain_result(text)
 
@@ -529,7 +541,7 @@ class VideoVisionPlugin(Star):
             f"自动识别：{'开' if bool(self._cfg('auto_watch', True)) else '关'}",
             f"视觉模型：{vision_label}",
             f"语音识别：{stt_label}",
-            f"抽帧：{self._frame_count()} 帧",
+            f"抽帧：每秒 {self._fps():g} 帧，最多 {self._frame_count()} 帧",
             f"最长看：{int(self._max_duration())} 秒",
             f"视频大小上限：{self._video_mb():.0f}MB",
             f"ffmpeg：{'有' if media.ffmpeg_available() else '没有'}",

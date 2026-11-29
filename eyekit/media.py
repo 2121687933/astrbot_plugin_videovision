@@ -252,17 +252,25 @@ async def extract_frames(
     count: int = 6,
     duration: float = 0.0,
     width: int = 720,
-) -> list[Path]:
-    """按时间均匀抽帧，跳过开头结尾一小段。"""
+    fps: float = 0.0,
+    max_frames: int = 12,
+) -> list[tuple[Path, float]]:
+    """按时间抽帧，跳过开头结尾一小段。
+
+    fps > 0 时改成按「每秒 fps 帧」算张数（上限 max_frames），否则均匀抽 count 张。
+    返回 [(帧文件, 该帧对应的秒数)]，秒数用来给模型标时间轴。
+    """
 
     outdir.mkdir(parents=True, exist_ok=True)
-    count = max(1, min(int(count), 16))
     if duration <= 0:
         duration = 1.0
+    if fps and fps > 0:
+        count = int(round(duration * float(fps)))
+    count = max(1, min(int(count), max(1, min(int(max_frames), 24))))
 
     start = duration * 0.04
     span = max(duration * 0.92, 0.1)
-    frames: list[Path] = []
+    frames: list[tuple[Path, float]] = []
 
     for index in range(count):
         moment = start + span * (index + 0.5) / count
@@ -286,7 +294,7 @@ async def extract_frames(
             timeout=90.0,
         )
         if code == 0 and target.is_file() and target.stat().st_size > MIN_FRAME_BYTES:
-            frames.append(target)
+            frames.append((target, moment))
 
     if not frames:
         raise VideoError("抽不出画面，这个视频可能全是黑的或者加密了")

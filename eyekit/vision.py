@@ -10,9 +10,9 @@ from .media import VideoError
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
 
 SYSTEM_PROMPT = (
-    "你是一个帮人看视频的助手。用户会给你同一个视频里按时间顺序抽取的若干张画面。"
+    "你是一个帮人看视频的助手。用户会给你同一个视频里按时间顺序抽取的若干张画面，并标出每张是第几秒。"
     "请用简体中文回答，不要逐张念，把画面连起来讲清楚：发生了什么、有哪些人/物/场景、"
-    "有没有值得注意的字幕或文字。如果画面之间跳得厉害，说明可能剪接过。"
+    "前后有没有变化（谁动了、镜头切了没、字幕写了什么）。如果画面之间跳得厉害，说明可能剪接过。"
     "控制在 120 字以内，像朋友转述视频内容那样自然。"
 )
 
@@ -61,21 +61,41 @@ def pick_vision_provider(context, preferred_id: str = ""):
 
 async def describe_frames(
     provider,
-    frames: list[Path],
+    frames,
     *,
     prompt: str = "",
     extra: str = "",
+    timeline: bool = True,
     log=None,
 ) -> str:
-    """把帧交给视觉模型，返回一段描述。"""
+    """把帧交给视觉模型，返回一段描述。
+
+    frames 可以是 [路径]，也可以是 extract_frames 返回的 [(路径, 秒数)]。
+    带秒数时会在提示里标出时间轴：DeepSeek 这类模型没有原生视频输入，
+    靠「多张图 + 时间顺序」来理解前后变化。
+    """
 
     if provider is None:
         raise VideoError("没有可用的视觉模型，去 AstrBot 里配一个支持图片输入的模型")
-    if not frames:
+
+    pairs: list[tuple[Path, float | None]] = []
+    for item in frames or []:
+        if isinstance(item, (tuple, list)) and len(item) == 2:
+            pairs.append((Path(item[0]), float(item[1])))
+        else:
+            pairs.append((Path(item), None))
+    if not pairs:
         raise VideoError("没抽到画面")
 
-    image_urls = [_data_uri(frame) for frame in frames]
+    image_urls = [_data_uri(frame) for frame, _ in pairs]
     user_prompt = (prompt or DEFAULT_PROMPT).strip()
+    marks = [moment for _, moment in pairs if moment is not None]
+    if timeline and marks and len(marks) == len(pairs):
+        stamp = "、".join(f"第{i + 1}张≈{t:.1f}秒" for i, t in enumerate(marks))
+        user_prompt = (
+            f"下面 {len(marks)} 张图来自同一个视频，按时间先后排列：{stamp}。\n\n"
+            f"{user_prompt}"
+        )
     if extra:
         user_prompt = f"{extra}\n\n{user_prompt}"
 

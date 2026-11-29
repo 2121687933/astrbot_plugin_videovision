@@ -29,11 +29,17 @@
     "hint": "admin_only 关掉后生效，一行一个",
     "default": []
   },
+  "frames_per_second": {
+    "type": "float",
+    "description": "每秒抽几帧",
+    "hint": "1 就是每秒一张，动作快的视频可以调到 2；填 0 就退回按下面的帧数均匀抽",
+    "default": 1.0
+  },
   "frame_count": {
     "type": "int",
-    "description": "抽几帧给模型看",
-    "hint": "太多会变慢也费 token，4-8 比较合适",
-    "default": 6
+    "description": "最多抽几帧",
+    "hint": "按每秒帧数算出来超过这个数就降到这个数，太多会变慢也费 token，12 左右比较合适",
+    "default": 12
   },
   "frame_width": {
     "type": "int",

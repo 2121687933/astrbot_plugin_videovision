@@ -277,10 +277,16 @@ async def main() -> int:
         check("数据目录建立", Path(plugin.data_dir).is_dir())
 
         # ---------- 配置夹紧 ----------
-        strict = module.VideoVisionPlugin(ctx, {"frame_count": 99, "max_duration_sec": -5, "video_max_mb": 0})
-        check("frame_count 夹到上限", strict._frame_count() == 12, str(strict._frame_count()))
+        strict = module.VideoVisionPlugin(
+            ctx,
+            {"frame_count": 99, "max_duration_sec": -5, "video_max_mb": 0, "frames_per_second": -3},
+        )
+        check("frame_count 夹到上限", strict._frame_count() == 24, str(strict._frame_count()))
         check("max_duration 保底", strict._max_duration() == 5.0, str(strict._max_duration()))
         check("video_max_mb 保底", strict._video_mb() == 1.0, str(strict._video_mb()))
+        check("fps 负数归零", strict._fps() == 0.0, str(strict._fps()))
+        check("fps 默认每秒一帧", plugin._fps() == 1.0, str(plugin._fps()))
+        check("fps 夹到上限", module.VideoVisionPlugin(ctx, {"frames_per_second": 99})._fps() == 5.0)
 
         # ---------- 权限 ----------
         ev_admin = mods["astrbot.api.event"].AstrMessageEvent(admin=True)

@@ -1,0 +1,19 @@
+name: astrbot_plugin_videovision
+display_name: 视频识别
+short_desc: 把视频发过来，机器人抽帧看完再告诉你在讲什么
+desc: |-
+  把视频发过来，机器人抽几帧看清楚画面，顺便把里面的声音也听一遍，再跟你讲这个视频在讲什么。
+  它不下载整部片子慢慢放，只抽开头一小段按时间均匀分布的几帧，所以几秒就能出结果。
+  画面描述交给 AstrBot 里配的视觉模型，声音交给语音转文字模型，没配就用不着那一半。
+  默认只让管理员用，可以按 QQ 号或群号放开；有频率限制和视频大小上限，不会被人刷爆。
+version: 1.0.0
+author: 大肥鱼
+repo: https://github.com/2121687933/astrbot_plugin_videovision
+astrbot_version: ">=4.16,<5"
+support_platforms:
+  - aiocqhttp
+tags:
+  - 视频
+  - 视觉
+  - 工具
+social_link: ""

@@ -1,0 +1,86 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "启用视频识别",
+    "hint": "关掉之后 /看视频 会直接拒绝",
+    "default": true
+  },
+  "auto_watch": {
+    "type": "bool",
+    "description": "发视频就自动看，不用打指令",
+    "hint": "关掉之后只能手动发 /看视频",
+    "default": true
+  },
+  "admin_only": {
+    "type": "bool",
+    "description": "只给管理员用",
+    "hint": "关掉之后按下面的用户/群白名单放行",
+    "default": true
+  },
+  "allowed_users": {
+    "type": "list",
+    "description": "允许使用的 QQ 号",
+    "hint": "admin_only 关掉后生效，一行一个",
+    "default": []
+  },
+  "allowed_groups": {
+    "type": "list",
+    "description": "允许使用的群号",
+    "hint": "admin_only 关掉后生效，一行一个",
+    "default": []
+  },
+  "frame_count": {
+    "type": "int",
+    "description": "抽几帧给模型看",
+    "hint": "太多会变慢也费 token，4-8 比较合适",
+    "default": 6
+  },
+  "frame_width": {
+    "type": "int",
+    "description": "抽帧宽度（像素）",
+    "hint": "720 够看，画面里字多可以调到 960",
+    "default": 720
+  },
+  "max_duration_sec": {
+    "type": "int",
+    "description": "最长看多少秒",
+    "hint": "超过这个时长的视频只看开头这一段，避免等太久",
+    "default": 180
+  },
+  "video_max_mb": {
+    "type": "float",
+    "description": "视频大小上限（MB）",
+    "hint": "防止下载超大文件把磁盘塞满",
+    "default": 100
+  },
+  "vision_provider_id": {
+    "type": "string",
+    "description": "用哪个视觉模型",
+    "hint": "留空就用 AstrBot 里设置的默认图片描述模型（provider_settings.default_image_caption_provider_id），再退到当前对话模型",
+    "default": ""
+  },
+  "vision_prompt": {
+    "type": "text",
+    "description": "看画面时额外交代的话",
+    "hint": "留空用内置提示词。想让它重点描述人物或某个细节可以写在这里",
+    "default": ""
+  },
+  "enable_audio": {
+    "type": "bool",
+    "description": "顺便听视频里的声音",
+    "hint": "抽音轨走语音识别，需要配置了语音转文字模型",
+    "default": true
+  },
+  "stt_provider_id": {
+    "type": "string",
+    "description": "用哪个语音识别模型",
+    "hint": "留空就用默认的语音转文字模型",
+    "default": ""
+  },
+  "rate_limit_per_min": {
+    "type": "int",
+    "description": "每分钟最多看几个",
+    "hint": "0 表示不限制",
+    "default": 3
+  }
+}
